@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Empeno</title>
+    <link rel="icon" type="image/png" href="Gallary/logo.png">
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tailwind Custom Config -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: "#1E1A17",   // Deep charcoal brown
+            accent: "#D3A865",    // Soft gold
+            light: "#F5F1EA",     // Warm off-white
+            card: "#FFFFFF",
+            beige: "#F3E7D8",     // Soft beige for popup
+          },
+          fontFamily: {
+            sans: ["Poppins", "system-ui", "sans-serif"],
+            display: ["Playfair Display", "serif"],
+          },
+          boxShadow: {
+            soft: "0 18px 45px rgba(15, 23, 42, 0.22)",
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Icons (Font Awesome) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+  <style>
+    /* Simple fade-up animation */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.7s ease-out forwards;
+    }
+
+    /* Floating animation */
+    @keyframes float {
+      0% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+      100% { transform: translateY(0); }
+    }
+    .animate-float-slow {
+      animation: float 5s ease-in-out infinite;
+    }
+
+    /* Glow pulse */
+    @keyframes glow {
+      0% { opacity: 0.4; transform: scale(1); }
+      50% { opacity: 0.9; transform: scale(1.06); }
+      100% { opacity: 0.4; transform: scale(1); }
+    }
+    .glow-pulse {
+      animation: glow 6s ease-in-out infinite;
+    }
+
+    /* Scroll reveal base */
+    .reveal {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+    }
+    .reveal-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* 3D card effect */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .card-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.7s cubic-bezier(0.19, 1, 0.22, 1), box-shadow 0.4s ease;
+    }
+    .group:hover .card-3d {
+      transform: rotateX(10deg) rotateY(-14deg) translateY(-10px);
+      box-shadow: 0 30px 60px rgba(15, 23, 42, 0.45);
+    }
+
+    .hover-tilt {
+      transition: transform 0.4s ease, box-shadow 0.4s ease;
+    }
+    .hover-tilt:hover {
+      transform: translateY(-6px) rotate3d(1, -1, 0, 6deg);
+      box-shadow: 0 24px 50px rgba(15, 23, 42, 0.35);
+    }
+
+    /* Popup modal animation */
+    @keyframes modalFade {
+      from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .modal-animate {
+      animation: modalFade 0.35s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-light font-sans text-primary antialiased">
+
+  <!-- PAGE WRAPPER -->
+  <div class="min-h-screen flex flex-col">
+
+    <!-- HEADER -->
+    <header class="fixed inset-x-0 top-0 z-30 bg-light/80 backdrop-blur border-b border-neutral-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16 lg:h-20">
+          <!-- Logo -->
+          <a href="#home" class="flex items-center gap-2">
+            <img src="Gallary/logo.png" alt="LuxSpace Logo" class="h-20 w-20 object-contain" />
+            
+          </a>
+
+          <!-- Desktop Nav -->
+          <nav class="hidden lg:flex items-center gap-8 text-sm font-medium">
+            <a href="#home" class="hover:text-accent transition-colors">Home</a>
+            <a href="#collections" class="hover:text-accent transition-colors">Collections</a>
+            <a href="#products" class="hover:text-accent transition-colors">We Provide</a>
+            <a href="#about" class="hover:text-accent transition-colors">About</a>
+            <a href="#contact" class="hover:text-accent transition-colors">Contact</a>
+          </nav>
+
+          <!-- CTA -->
+          <div class="hidden lg:flex items-center gap-5" >
+            <a href="#contact" class="inline-flex items-center gap-2 rounded-full bg-primary text-light px-5 py-2.5 text-sm font-semibold shadow-soft hover:bg-primary/90 hover:-translate-y-[2px] transition" id="popupform0">
+              Get a Quote
+              <i class="fa-solid fa-arrow-right text-xs"></i>
+            </a>
+          </div>
+
+          <!-- Mobile Menu Button -->
+          <button id="mobileMenuBtn" class="lg:hidden inline-flex items-center justify-center rounded-full border border-neutral-300 h-10 w-10">
+            <i class="fa-solid fa-bars text-base"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Menu -->
+      <div id="mobileMenu" class="lg:hidden hidden border-t border-neutral-200 bg-light">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-3 text-sm">
+          <a href="#home" class="block py-1 hover:text-accent">Home</a>
+          <a href="#collections" class="block py-1 hover:text-accent">Collections</a>
+          <a href="#products" class="block py-1 hover:text-accent">We Provide</a>
+          <a href="#about" class="block py-1 hover:text-accent">About</a>
+          <a href="#contact" class="block py-1 hover:text-accent">Contact</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 pt-20 lg:pt-24" id="home">
+
+      <!-- HERO SECTION -->
+      <section class="relative overflow-hidden">
+        <!-- gradient glow -->
+        <div class="pointer-events-none absolute -top-40 -right-10 h-80 w-80 rounded-full bg-accent/30 blur-3xl glow-pulse"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20">
+          <div class="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+            <!-- Text -->
+            <div class="space-y-6 animate-fade-up">
+              <span class="inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 text-xs font-semibold tracking-wide text-neutral-600 border border-neutral-200 shadow-sm">
+                <span class="h-1.5 w-1.5 rounded-full bg-accent"></span>
+                Immersive Furniture · 2025
+              </span>
+              <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold leading-tight">
+           Design your  <span class="text-accent">space with intent,</span>,<br />
+                then bring it to life.
+              </h1>
+              <p class="text-neutral-600 text-sm sm:text-base max-w-xl">
+                Visualize furniture and layout ideas before they reach your home. Explore materials, silhouettes and compositions curated by interior designers.
+              </p>
+
+              <div class="flex flex-wrap items-center gap-3">
+                <a href="#contact" class="inline-flex items-center justify-center rounded-full bg-primary text-light px-6 py-3 text-sm font-semibold shadow-soft hover:-translate-y-[2px] hover:shadow-xl transition-transform" id="popupform5">
+                  Get a Quote
+                  <i class="fa-solid fa-pen-ruler text-xs ml-2"></i>
+                </a>
+                <a href="#products" class="inline-flex items-center justify-center rounded-full border border-neutral-300 bg-white/80 px-5 py-2.5 text-sm font-medium text-primary hover:border-accent hover:text-accent transition">
+                  Browse Collections
+                </a>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-6 pt-4 text-xs">
+                <div>
+                  <div class="text-lg font-semibold">10K+</div>
+                  <div class="text-[11px] text-neutral-500 uppercase tracking-wide">Spaces Designed</div>
+                </div>
+                <div>
+                  <div class="text-lg font-semibold">4.9/5</div>
+                  <div class="text-[11px] text-neutral-500 uppercase tracking-wide">Customer Rating</div>
+                </div>
+                <div>
+                  <div class="text-lg font-semibold">48hr</div>
+                  <div class="text-[11px] text-neutral-500 uppercase tracking-wide">Design Turnaround</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3D Image / Mockup -->
+            <div class="relative perspective-1000 group reveal">
+              <!-- floating badge -->
+              <div class="absolute -top-3 left-4 z-10 rounded-full bg-white shadow-soft px-3 py-1 text-[11px] flex items-center gap-1 animate-float-slow">
+                <i class="fa-solid fa-couch text-[10px] text-accent"></i>
+                Signature Living Setup
+              </div>
+
+              <div class="card-3d relative rounded-3xl bg-gradient-to-br from-white via-white to-light p-3 shadow-soft">
+                <div class="overflow-hidden rounded-2xl">
+                  <img
+                    src="Gallary/h1.jpg"
+                    alt="Modern living room furniture"
+                    class="w-full h-[260px] sm:h-[320px] lg:h-[380px] object-cover"
+                  />
+                </div>
+
+                <!-- Floating Card 1 -->
+                <div class="absolute -bottom-6 left-5 right-20 bg-white rounded-2xl shadow-soft px-4 py-3 flex items-center justify-between gap-3 hover-tilt">
+                  <div>
+                    <p class="text-[11px] text-neutral-500">Featured</p>
+                    <p class="text-sm font-semibold">Oslo Lounge Bed</p>
+                  </div>
+                </div>
+
+                <!-- Floating Card 2 -->
+                <div class="absolute top-6 -right-3 bg-white rounded-2xl shadow-soft px-3 py-2 text-[11px] flex flex-col items-center gap-1 animate-float-slow">
+                  <span class="inline-flex items-center gap-1 text-emerald-500">
+                    <i class="fa-solid fa-circle-check text-[10px]"></i>
+                    Designer-approved
+                  </span>
+                  <span class="text-[10px] text-neutral-500">Perfect for 12–18 ft rooms</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Brand strip -->
+        <div class="border-t border-neutral-200 bg-white/70">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 lg:py-5 flex flex-wrap items-center justify-between gap-4 text-[10px] sm:text-xs text-neutral-500 uppercase tracking-[0.2em]">
+            <span>Trusted by 100+ interior studios</span>
+            <div class="flex flex-wrap gap-4 sm:gap-6">
+              <span class="opacity-70 hover:opacity-100 transition">NordHaus</span>
+              <span class="opacity-70 hover:opacity-100 transition">Urban Loft Co.</span>
+              <span class="opacity-70 hover:opacity-100 transition">Studio Grid</span>
+              <span class="opacity-70 hover:opacity-100 transition">HomeCraft</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FEATURED COLLECTIONS -->
+      <section id="collections" class="py-12 lg:py-16 border-t border-neutral-200 bg-white/70">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8 reveal">
+            <div>
+              <h2 class="font-display text-2xl sm:text-3xl font-semibold">Featured Collections</h2>
+              <p class="text-sm text-neutral-600 mt-1">Spaces designed with depth, light and material contrast in mind.</p>
+            </div>
+            <a href="#products" class="text-xs sm:text-sm font-medium text-accent inline-flex items-center gap-1 hover:underline">
+              View all products
+              <i class="fa-solid fa-arrow-right text-[10px]"></i>
+            </a>
+          </div>
+
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <!-- Card -->
+            <div class="group rounded-2xl bg-card overflow-hidden shadow-soft hover:-translate-y-2 hover:shadow-2xl transition-transform cursor-pointer reveal">
+              <div class="h-40 relative">
+                <img
+                  src="https://images.pexels.com/photos/276583/pexels-photo-276583.jpeg?auto=compress&cs=tinysrgb&w=800"
+                  alt="Living room furniture"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <span class="absolute bottom-3 right-3 text-[10px] bg-black/60 text-white px-2 py-[2px] rounded-full uppercase tracking-[0.18em]">Layered</span>
+              </div>
+              <div class="p-4">
+                <h3 class="text-sm font-semibold mb-1">Immersive Living</h3>
+                <p class="text-xs text-neutral-500">Sofas, coffee tables & media units built to layer in depth.</p>
+              </div>
+            </div>
+
+            <div class="group rounded-2xl bg-card overflow-hidden shadow-soft hover:-translate-y-2 hover:shadow-2xl transition-transform cursor-pointer reveal">
+              <div class="h-40 relative">
+                <img
+                  src="Gallary/wo1.jpg"
+                  alt="Bedroom furniture"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <span class="absolute bottom-3 right-3 text-[10px] bg-black/60 text-white px-2 py-[2px] rounded-full uppercase tracking-[0.18em]">Serene</span>
+              </div>
+              <div class="p-4">
+                <h3 class="text-sm font-semibold mb-1">Wardrobes</h3>
+                <p class="text-xs text-neutral-500">  Versatile modular wardrobes crafted for modern homes.</p>
+              </div>
+            </div>
+
+            <div class="group rounded-2xl bg-card overflow-hidden shadow-soft hover:-translate-y-2 hover:shadow-2xl transition-transform cursor-pointer reveal">
+              <div class="h-40 relative">
+                <img
+                  src="Gallary/st1.jpg"
+                  alt="Office furniture"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <span class="absolute bottom-3 right-3 text-[10px] bg-black/60 text-white px-2 py-[2px] rounded-full uppercase tracking-[0.18em]">Focus</span>
+              </div>
+              <div class="p-4">
+                <h3 class="text-sm font-semibold mb-1">Study Table</h3>
+                <p class="text-xs text-neutral-500">Desks, storage and lighting for creative work.</p>
+              </div>
+            </div>
+
+            <div class="group rounded-2xl bg-card overflow-hidden shadow-soft hover:-translate-y-2 hover:shadow-2xl transition-transform cursor-pointer reveal">
+              <div class="h-40 relative">
+                <img
+                  src="Gallary/b1.jpg"
+                  alt="Dining furniture"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <span class="absolute bottom-3 right-3 text-[10px] bg-black/60 text-white px-2 py-[2px] rounded-full uppercase tracking-[0.18em]">Gather</span>
+              </div>
+              <div class="p-4">
+                <h3 class="text-sm font-semibold mb-1">Bathroom Vanity</h3>
+                <p class="text-xs text-neutral-500">Tables, chairs and consoles with strong silhouettes.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BEST SELLING PRODUCTS -->
+      <section id="products" class="py-12 lg:py-16 bg-light">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8 reveal">
+            <div>
+              <h2 class="font-display text-2xl sm:text-3xl font-semibold">Best- Pieces</h2>
+              <p class="text-sm text-neutral-600 mt-1">Depth-rich silhouettes crafted for immersive interiors.</p>
+            </div>
+            <!-- <button class="text-xs sm:text-sm font-medium inline-flex items-center gap-2 rounded-full border border-neutral-300 px-4 py-2 hover:border-accent hover:text-accent transition">
+              Filter & Sort
+              <i class="fa-solid fa-sliders text-[11px]"></i>
+            </button> -->
+          </div>
+
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Product Card -->
+            <div class="group rounded-2xl bg-card p-3 shadow-soft hover:-translate-y-2 hover:-rotate-1 hover:shadow-2xl transition-transform flex flex-col reveal">
+              <div class="relative rounded-xl overflow-hidden bg-neutral-100">
+                <img
+                  src="Gallary/dd1.jpg"
+                  alt="Sofa"
+                  class="w-full h-44 object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <span class="absolute top-3 right-3 h-8 w-8 rounded-full bg-white/90 flex items-center justify-center text-neutral-500 shadow text-[10px]">
+                  3D
+                </span>
+                <span class="absolute bottom-3 left-3 text-[10px] bg-black/60 text-white px-2 py-[2px] rounded-full">Scene ready</span>
+              </div>
+              <div class="pt-3 flex-1 flex flex-col">
+                <h3 class="text-sm font-semibold">Designer Doors</h3>
+                <p class="text-xs text-neutral-500 mt-1">  Luxury designer doors for modern homes.</p>
+                <div class="flex items-center justify-between mt-3">
+                  <div class="flex items-center gap-1 text-[11px] text-amber-500">
+                    <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-regular fa-star"></i>
+                    <span class="text-[11px] text-neutral-500 ml-1">4.2</span>
+                  </div>
+                </div>
+                <div class="mt-4 flex gap-2"  >
+                  <button class="flex-1 rounded-full bg-primary text-white text-xs font-semibold py-2 hover:bg-primary/90 transition" id="popupform1">
+                    Get a Quote
+                  </button>
+                  <button class="flex-1 rounded-full border border-neutral-300 text-xs font-medium py-2 hover:border-accent hover:text-accent transition">
+                    View Product
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="group rounded-2xl bg-card p-3 shadow-soft hover:-translate-y-2 hover:-rotate-1 hover:shadow-2xl transition-transform flex flex-col reveal">
+              <div class="relative rounded-xl overflow-hidden bg-neutral-100">
+                <img
+                  src="Gallary/be1.jpg"
+                  alt="Bed"
+                  class="w-full h-44 object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <span class="absolute top-3 right-3 h-8 w-8 rounded-full bg-white/90 flex items-center justify-center text-neutral-500 shadow text-[10px]">
+                  New
+                </span>
+                <span class="absolute bottom-3 left-3 text-[10px] bg-black/60 text-white px-2 py-[2px] rounded-full">Suite</span>
+              </div>
+              <div class="pt-3 flex-1 flex flex-col">
+                <h3 class="text-sm font-semibold">Nordic King Bed</h3>
+                <p class="text-xs text-neutral-500 mt-1">Solid oak · Upholstered headboard</p>
+                <div class="flex items-center justify-between mt-3">
+                  <div class="flex items-center gap-1 text-[11px] text-amber-500">
+                    <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                    <span class="text-[11px] text-neutral-500 ml-1">5.0</span>
+                  </div>
+                </div>
+                <div class="mt-4 flex gap-2">
+                  <button class="flex-1 rounded-full bg-primary text-white text-xs font-semibold py-2 hover:bg-primary/90 transition" id="popupform2">
+                    Get a Quote
+                  </button>
+                  <button class="flex-1 rounded-full border border-neutral-300 text-xs font-medium py-2 hover:border-accent hover:text-accent transition">
+                    View Product
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="group rounded-2xl bg-card p-3 shadow-soft hover:-translate-y-2 hover:rotate-1 hover:shadow-2xl transition-transform flex flex-col reveal">
+              <div class="relative rounded-xl overflow-hidden bg-neutral-100">
+                <img
+                  src="Gallary/s3.jpg"
+                  alt="Dining set"
+                  class="w-full h-44 object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <span class="absolute top-3 right-3 h-8 w-8 rounded-full bg-white/90 flex items-center justify-center text-neutral-500 shadow text-[10px]">
+                  Set
+                </span>
+                <span class="absolute bottom-3 left-3 text-[10px] bg-black/60 text-white px-2 py-[2px] rounded-full">Wall Paneling</span>
+              </div>
+              <div class="pt-3 flex-1 flex flex-col">
+                <h3 class="text-sm font-semibold">Wall Paneling</h3>
+                <p class="text-xs text-neutral-500 mt-1">6-seater · Marble top · Gold frame</p>
+                <div class="flex items-center justify-between mt-3">
+                   <div class="flex items-center gap-1 text-[11px] text-amber-500">
+                    <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-regular fa-star"></i>
+                    <span class="text-[11px] text-neutral-500 ml-1">4.5</span>
+                  </div>
+                </div>
+                <div class="mt-4 flex gap-2">
+                  <button class="flex-1 rounded-full bg-primary text-white text-xs font-semibold py-2 hover:bg-primary/90 transition" id="popupform3">
+                    Get a Quote
+                  </button>
+                  <button class="flex-1 rounded-full border border-neutral-300 text-xs font-medium py-2 hover:border-accent hover:text-accent transition">
+                    View Product
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="group rounded-2xl bg-card p-3 shadow-soft hover:-translate-y-2 hover:rotate-1 hover:shadow-2xl transition-transform flex flex-col reveal">
+              <div class="relative rounded-xl overflow-hidden bg-neutral-100">
+                <img
+                  src="Gallary/mo.jpg"
+                  alt="Armchair"
+                  class="w-full h-44 object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <span class="absolute top-3 right-3 h-8 w-8 rounded-full bg-white/90 flex items-center justify-center text-neutral-500 shadow text-[10px]">
+                  Iconic
+                </span>
+                <span class="absolute bottom-3 left-3 text-[10px] bg-black/60 text-white px-2 py-[2px] rounded-full">Accent</span>
+              </div>
+              <div class="pt-3 flex-1 flex flex-col">
+                <h3 class="text-sm font-semibold">Modular Kitchensr</h3>
+                <p class="text-xs text-neutral-500 mt-1">Velvet upholstery · Brass legs</p>
+                <div class="flex items-center justify-between mt-3">
+                  <div class="flex items-center gap-1 text-[11px] text-amber-500">
+                    <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-regular fa-star"></i>
+                    <span class="text-[11px] text-neutral-500 ml-1">4.5</span>
+                  </div>
+                </div>
+                <div class="mt-4 flex gap-2">
+                  <button class="flex-1 rounded-full bg-primary text-white text-xs font-semibold py-2 hover:bg-primary/90 transition" id="popupform4">
+                    Get a Quote
+                  </button>
+                  <button class="flex-1 rounded-full border border-neutral-300 text-xs font-medium py-2 hover:border-accent hover:text-accent transition">
+                    View Product
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROCESS SECTION -->
+      <section class="py-12 lg:py-16 bg-white border-y border-neutral-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-10 reveal">
+            <div>
+              <h2 class="font-display text-2xl sm:text-3xl font-semibold">How it works</h2>
+              <p class="text-sm text-neutral-600 mt-1">From idea to delivered furniture in four clear steps.</p>
+            </div>
+          </div>
+
+          <div class="grid lg:grid-cols-4 gap-6">
+            <div class="reveal">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="h-7 w-7 rounded-full bg-primary text-light flex items-center justify-center text-xs">01</div>
+                <p class="text-sm font-semibold">Share your space</p>
+              </div>
+              <p class="text-xs text-neutral-600">
+                Upload your room dimensions or floor plan and tell us your style preferences.
+              </p>
+            </div>
+
+            <div class="reveal">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="h-7 w-7 rounded-full bg-primary text-light flex items-center justify-center text-xs">02</div>
+                <p class="text-sm font-semibold">Design curation</p>
+              </div>
+              <p class="text-xs text-neutral-600">
+                Our designers shortlist furniture, lighting and materials to suit your lifestyle.
+              </p>
+            </div>
+
+            <div class="reveal">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="h-7 w-7 rounded-full bg-primary text-light flex items-center justify-center text-xs">03</div>
+                <p class="text-sm font-semibold">Refine & finalize</p>
+              </div>
+              <p class="text-xs text-neutral-600">
+                Review layout options, request tweaks and lock your final design.
+              </p>
+            </div>
+
+            <div class="reveal">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="h-7 w-7 rounded-full bg-primary text-light flex items-center justify-center text-xs">04</div>
+                <p class="text-sm font-semibold">Build & deliver</p>
+              </div>
+              <p class="text-xs text-neutral-600">
+                We craft, assemble and deliver everything to your doorstep, ready to enjoy.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- WHY CHOOSE US -->
+      <section id="about" class="py-12 lg:py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+            <div class="reveal">
+              <h2 class="font-display text-2xl sm:text-3xl font-semibold mb-3">Why choose LuxSpace?</h2>
+              <p class="text-sm text-neutral-600 mb-6">
+                We blend craftsmanship with thoughtful planning to create furniture that fits your space, style and everyday routines perfectly — long before it is delivered.
+              </p>
+
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div class="flex gap-3">
+                  <div class="h-10 w-10 rounded-xl bg-accent/15 flex items-center justify-center">
+                    <i class="fa-solid fa-leaf text-xs text-accent"></i>
+                  </div>
+                  <div>
+                    <p class="text-sm font-semibold">Sustainable Materials</p>
+                    <p class="text-xs text-neutral-500 mt-1">Certified wood, low-VOC finishes, eco fabrics.</p>
+                  </div>
+                </div>
+
+                <div class="flex gap-3">
+                  <div class="h-10 w-10 rounded-xl bg-accent/15 flex items-center justify-center">
+                    <i class="fa-solid fa-shield-heart text-xs text-accent"></i>
+                  </div>
+                  <div>
+                    <p class="text-sm font-semibold">5-Year Warranty</p>
+                    <p class="text-xs text-neutral-500 mt-1">Reliable support & long-lasting build quality.</p>
+                  </div>
+                </div>
+
+                <div class="flex gap-3">
+                  <div class="h-10 w-10 rounded-xl bg-accent/15 flex items-center justify-center">
+                    <i class="fa-solid fa-truck-fast text-xs text-accent"></i>
+                  </div>
+                  <div>
+                    <p class="text-sm font-semibold">Free Delivery</p>
+                    <p class="text-xs text-neutral-500 mt-1">Hassle-free, insured delivery to your doorstep.</p>
+                  </div>
+                </div>
+
+                <div class="flex gap-3">
+                  <div class="h-10 w-10 rounded-xl bg-accent/15 flex items-center justify-center">
+                    <i class="fa-solid fa-ruler-combined text-xs text-accent"></i>
+                  </div>
+                  <div>
+                    <p class="text-sm font-semibold">Custom Sizing</p>
+                    <p class="text-xs text-neutral-500 mt-1">Made-to-fit solutions for unique spaces.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Gallery style block -->
+            <div class="grid grid-cols-2 gap-4 reveal">
+              <div class="rounded-3xl overflow-hidden shadow-soft h-40 sm:h-52 lg:h-56">
+                <img
+                  src="Gallary/g2.jpg"
+                  class="w-full h-full object-cover"
+                  alt="Interior 1"
+                />
+              </div>
+              <div class="rounded-3xl overflow-hidden shadow-soft h-40 sm:h-52 lg:h-56 translate-y-6">
+                <img
+                  src="Gallary/bath.jpg"
+                  class="w-full h-full object-cover"
+                  alt="Interior 2"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TESTIMONIALS -->
+      <section class="py-12 lg:py-16 bg-light/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8 reveal">
+            <div>
+              <h2 class="font-display text-2xl sm:text-3xl font-semibold">What our customers say</h2>
+              <p class="text-sm text-neutral-600 mt-1">Real homes, real stories, real comfort.</p>
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-3 gap-5">
+            <div class="rounded-2xl bg-white p-4 shadow-soft hover:-translate-y-2 hover:shadow-2xl transition-transform reveal">
+              <div class="flex items-center gap-3 mb-3">
+                 <div ><img src="https://images.pexels.com/photos/14391924/pexels-photo-14391924.jpeg" class="h-9 w-9 rounded-full bg-neutral-200" ></div>
+                <div>
+                  <p class="text-sm font-semibold">Chandan Sharama</p>
+                  <p class="text-[11px] text-neutral-500">Mumbai, India</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 text-[11px] text-amber-500 mb-2">
+                <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+              </div>
+              <p class="text-xs text-neutral-600">
+                “Seeing our living room plan beforehand gave us so much confidence. The final result looks exactly as we imagined.”
+              </p>
+            </div>
+
+            <div class="rounded-2xl bg-white p-4 shadow-soft hover:-translate-y-2 hover:shadow-2xl transition-transform reveal">
+              <div class="flex items-center gap-3 mb-3">
+                <div ><img src="https://images.pexels.com/photos/5876516/pexels-photo-5876516.jpeg" class="h-9 w-9 rounded-full bg-neutral-200" ></div>
+                <div>
+                  <p class="text-sm font-semibold">Rahul Verma</p>
+                  <p class="text-[11px] text-neutral-500">Bengaluru, India</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 text-[11px] text-amber-500 mb-2">
+                <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-regular fa-star"></i>
+              </div>
+              <p class="text-xs text-neutral-600">
+                “The design team understood my workspace needs perfectly. Every piece feels intentional and useful.”
+              </p>
+            </div>
+
+            <div class="rounded-2xl bg-white p-4 shadow-soft hover:-translate-y-2 hover:shadow-2xl transition-transform reveal">
+              <div class="flex items-center gap-3 mb-3">
+                 <div ><img src="https://images.pexels.com/photos/34719720/pexels-photo-34719720.jpeg" class="h-9 w-9 rounded-full bg-neutral-200" ></div>
+                <div>
+                  <p class="text-sm font-semibold">Sara </p>
+                  <p class="text-[11px] text-neutral-500">New Delhi, India</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 text-[11px] text-amber-500 mb-2">
+                <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+              </div>
+              <p class="text-xs text-neutral-600">
+                “Minimal, warm, and elegant. Exactly the aesthetic I was looking for — the process felt smooth from start to finish.”
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ + CTA -->
+      <section class="py-12 lg:py-16 bg-white" id="faq">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid lg:grid-cols-2 gap-10 lg:gap-16">
+            <!-- FAQ -->
+            <div class="reveal">
+              <h2 class="font-display text-2xl sm:text-3xl font-semibold mb-3">Questions, answered.</h2>
+              <p class="text-sm text-neutral-600 mb-6">
+                Here’s what most people want to know before they start planning their room with LuxSpace.
+              </p>
+
+              <div class="space-y-3 text-sm">
+                <!-- FAQ item -->
+                <div class="rounded-2xl border border-neutral-200 bg-light/60 overflow-hidden">
+                  <button
+                    type="button"
+                    class="w-full flex items-center justify-between px-4 py-3 text-left"
+                    data-faq-toggle
+                  >
+                    <span class="font-medium text-xs sm:text-sm">Do I need to visit the studio in person?</span>
+                    <span class="ml-3 flex items-center">
+                      <i class="fa-solid fa-plus text-[10px]" data-icon-plus></i>
+                      <i class="fa-solid fa-minus text-[10px] hidden" data-icon-minus></i>
+                    </span>
+                  </button>
+                  <div class="px-4 pb-3 text-[12px] text-neutral-600 hidden" data-faq-panel>
+                    Not necessarily. We can design and coordinate everything remotely using your room measurements, photos and a quick video call.
+                  </div>
+                </div>
+
+                <div class="rounded-2xl border border-neutral-200 bg-light/60 overflow-hidden">
+                  <button
+                    type="button"
+                    class="w-full flex items-center justify-between px-4 py-3 text-left"
+                    data-faq-toggle
+                  >
+                    <span class="font-medium text-xs sm:text-sm">Can I change finishes after I place the order?</span>
+                    <span class="ml-3 flex items-center">
+                      <i class="fa-solid fa-plus text-[10px]" data-icon-plus></i>
+                      <i class="fa-solid fa-minus text-[10px] hidden" data-icon-minus></i>
+                    </span>
+                  </button>
+                  <div class="px-4 pb-3 text-[12px] text-neutral-600 hidden" data-faq-panel>
+                    Yes. You can update fabrics, wood tones and some metal finishes up to 48 hours after final confirmation. Your designer will guide you through options.
+                  </div>
+                </div>
+
+                <div class="rounded-2xl border border-neutral-200 bg-light/60 overflow-hidden">
+                  <button
+                    type="button"
+                    class="w-full flex items-center justify-between px-4 py-3 text-left"
+                    data-faq-toggle
+                  >
+                    <span class="font-medium text-xs sm:text-sm">Is home delivery and assembly included?</span>
+                    <span class="ml-3 flex items-center">
+                      <i class="fa-solid fa-plus text-[10px]" data-icon-plus></i>
+                      <i class="fa-solid fa-minus text-[10px] hidden" data-icon-minus></i>
+                    </span>
+                  </button>
+                  <div class="px-4 pb-3 text-[12px] text-neutral-600 hidden" data-faq-panel>
+                    Delivery, on-site assembly and installation are included in all standard orders within our service regions.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- CTA banner -->
+            <div class="rounded-3xl bg-primary text-light p-6 sm:p-8 shadow-soft flex flex-col justify-between reveal">
+              <div>
+                <h2 class="font-display text-2xl sm:text-3xl font-semibold mb-2">Ready to plan your room?</h2>
+                <p class="text-sm text-light/80 mb-4">
+                  Share a few details and we’ll help you design a layout and furniture selection tailored to your space.
+                </p>
+
+                <ul class="text-[12px] text-light/80 space-y-1 mb-4">
+                  <li class="flex items-center gap-2">
+                    <i class="fa-solid fa-check text-[9px] text-accent"></i>
+                    Free 30-minute design consult
+                  </li>
+                  <li class="flex items-center gap-2">
+                    <i class="fa-solid fa-check text-[9px] text-accent"></i>
+                    Custom moodboard & layout options
+                  </li>
+                  <li class="flex items-center gap-2">
+                    <i class="fa-solid fa-check text-[9px] text-accent"></i>
+                    Clear, transparent proposal
+                  </li>
+                </ul>
+              </div>
+
+              <a href="#contact" class="inline-flex items-center justify-center rounded-full bg-accent text-primary px-6 py-3 text-xs sm:text-sm font-semibold hover:bg-accent/90 transition mt-2">
+                Start with a free consult
+                <i class="fa-solid fa-arrow-right text-[10px] ml-2"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- NEWSLETTER + CONTACT -->
+     <section id="contact" class="py-12 lg:py-16 bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid lg:grid-cols-2 gap-10 lg:gap-16 items-start">
+
+      <!-- NEW CONTACT FORM (replaces Newsletter) -->
+      <div class="rounded-3xl bg-primary text-light p-6 sm:p-8 shadow-soft reveal">
+        <h2 class="font-display text-2xl sm:text-3xl font-semibold mb-2">Get in Touch</h2>
+        <p class="text-sm text-light/80 mb-5">
+          Have a question? Want to plan your room? Share your details and our design expert will reach out.
+        </p>
+
+        <form class="space-y-3 text-sm">
+          <div>
+            <input
+              type="text"
+              placeholder="Your Name"
+              class="w-full rounded-full px-4 py-2.5 text-sm text-primary placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-accent"
+            />
+          </div>
+
+          <div>
+            <input
+              type="tel"
+              placeholder="Phone Number"
+              class="w-full rounded-full px-4 py-2.5 text-sm text-primary placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-accent"
+            />
+          </div>
+
+          <div>
+            <input
+              type="email"
+              placeholder="Email Address"
+              class="w-full rounded-full px-4 py-2.5 text-sm text-primary placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-accent"
+            />
+          </div>
+
+          <div>
+            <textarea
+              rows="3"
+              placeholder="How can we help you?"
+              class="w-full rounded-2xl px-4 py-2.5 text-sm text-primary placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-accent resize-none"
+            ></textarea>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full rounded-full bg-accent text-primary text-sm font-semibold px-5 py-2.5 hover:bg-accent/90 transition mt-2"
+          >
+            Send Message
+          </button>
+
+          <p class="text-[11px] text-light/70 pt-1">
+            Our team responds within 15 mint.
+          </p>
+        </form>
+      </div>
+
+      <!-- Contact Info (UNCHANGED) -->
+      <div class="space-y-4 reveal">
+        <h3 class="font-display text-xl sm:text-2xl font-semibold">Visit our studio or say hello.</h3>
+        <p class="text-sm text-neutral-600">
+          Experience our furniture in person at the LuxSpace studio or connect with our design team for personalized recommendations.
+        </p>
+
+        <div class="space-y-3 text-sm">
+          <div class="flex gap-3">
+            <i class="fa-solid fa-location-dot mt-1 text-accent text-sm"></i>
+            <p>E-212, Sector-63, Noida, Gautambuddha Nagar, Uttar Pradesh -201301</p>
+          </div>
+          <div class="flex gap-3">
+            <i class="fa-solid fa-phone mt-1 text-accent text-sm"></i>
+            <p>+91-98765-43210</p>
+          </div>
+          <div class="flex gap-3">
+            <i class="fa-solid fa-envelope mt-1 text-accent text-sm"></i>
+            <p>info@empeno.in</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 pt-2">
+          <span class="text-xs font-semibold uppercase tracking-wide text-neutral-500">Follow us</span>
+          <div class="flex items-center gap-2 text-neutral-600">
+            <a href="https://www.instagram.com/empenonoida/?igsh=MXY4dGFhZjh5dXN1bg%3D%3D" class="h-8 w-8 rounded-full border border-neutral-300 flex items-center justify-center hover:border-accent hover:text-accent transition">
+              <i class="fa-brands fa-instagram text-xs"></i>
+            </a>
+            <a href="https://www.facebook.com/empenonoida/" class="h-8 w-8 rounded-full border border-neutral-300 flex items-center justify-center hover:border-accent hover:text-accent transition">
+              <i class="fa-brands fa-facebook-f text-xs"></i>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-primary text-light mt-4">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10">
+        <div class="grid md:grid-cols-4 gap-8">
+          <div class="md:col-span-2 space-y-3">
+            <div class="flex items-center gap-2">
+            
+              <!-- Logo -->
+          <a href="#home" class="flex items-center gap-2">
+            <img src="Gallary/logo.png" alt="LuxSpace Logo" class="h-20 w-20 object-contain" />
+            
+          </a>
+            </div>
+            <p class="text-xs text-light/70 max-w-md">
+              Thoughtfully designed furniture for modern homes. We believe in timeless aesthetics, long-lasting quality, and conscious living.
+            </p>
+          </div>
+
+          <div>
+            <h4 class="text-sm font-semibold mb-3">Quick Links</h4>
+            <ul class="space-y-2 text-xs text-light/80">
+              <li><a href="#home" class="hover:text-accent transition">Home</a></li>
+              <li><a href="#collections" class="hover:text-accent transition">Collections</a></li>
+              <li><a href="#products" class="hover:text-accent transition">We Provide</a></li>
+              <li><a href="#about" class="hover:text-accent transition">About</a></li>
+              <li><a href="#contact" class="hover:text-accent transition">Contact</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 class="text-sm font-semibold mb-3">Support</h4>
+            <ul class="space-y-2 text-xs text-light/80">
+              <li><a href="#" class="hover:text-accent transition">Help Center</a></li>
+              <li><a href="#" class="hover:text-accent transition">Shipping & Returns</a></li>
+              <li><a href="#" class="hover:text-accent transition">Warranty Policy</a></li>
+              <li><a href="#" class="hover:text-accent transition">Terms & Conditions</a></li>
+              <li><a href="#" class="hover:text-accent transition">Privacy Policy</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="border-t border-light/15 mt-6 pt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <p class="text-[11px] text-light/70">
+            © <span id="year-span"></span> by Soical Cults. All rights reserved.
+          </p>
+          <p class="text-[11px] text-light/60">
+            Crafted with care for modern interiors.
+          </p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- POPUP FORM -->
+  <div
+    id="consultPopup"
+    class="fixed inset-0 z-40 hidden flex items-center justify-center bg-black/40 backdrop-blur-sm"
+  >
+    <div class="max-w-md mx-4 rounded-3xl bg-beige shadow-soft border border-white/60 modal-animate relative">
+      <!-- Close button -->
+      <button
+        id="consultPopupClose"
+        class="absolute right-3 top-3 h-8 w-8 rounded-full bg-white/80 flex items-center justify-center text-neutral-500 hover:text-primary hover:bg-white shadow transition"
+        aria-label="Close popup"
+      >
+        <i class="fa-solid fa-xmark text-xs"></i>
+      </button>
+
+      <div class="p-6 sm:p-7 space-y-4">
+        <div class="flex items-center gap-3">
+          <!-- <div class="h-9 w-9 rounded-2xl bg-primary text-light flex items-center justify-center text-xs shadow-soft">
+            LS
+          </div> -->
+          <div>
+            <h2 class="font-display text-lg sm:text-xl font-semibold">Let’s talk about your project .</h2>
+            <p class="text-[11px] sm:text-xs text-neutral-600">
+              Share your details and our design expert will help you plan your space and furniture selection.
+            </p>
+          </div>
+        </div>
+
+        <form class="space-y-3 text-sm">
+          <div>
+            <label for="popupName" class="block text-[12px] font-medium text-neutral-700 mb-1">Full Name</label>
+            <input
+              id="popupName"
+              type="text"
+              placeholder="Enter your name"
+              class="w-full rounded-full border border-neutral-300 bg-white/80 px-4 py-2.5 text-sm text-primary placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent"
+            />
+          </div>
+
+          <div>
+            <label for="popupPhone" class="block text-[12px] font-medium text-neutral-700 mb-1">Phone Number</label>
+            <input
+              id="popupPhone"
+              type="tel"
+              placeholder="Enter your phone"
+              class="w-full rounded-full border border-neutral-300 bg-white/80 px-4 py-2.5 text-sm text-primary placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent"
+            />
+          </div>
+
+          <div>
+            <label for="popupEmail" class="block text-[12px] font-medium text-neutral-700 mb-1">Email Address</label>
+            <input
+              id="popupEmail"
+              type="email"
+              placeholder="Enter your email"
+              class="w-full rounded-full border border-neutral-300 bg-white/80 px-4 py-2.5 text-sm text-primary placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent"
+            />
+          </div>
+
+          <!-- NEW MESSAGE FIELD -->
+          <div>
+            <label for="popupMessage" class="block text-[12px] font-medium text-neutral-700 mb-1">Message</label>
+            <textarea
+              id="popupMessage"
+              rows="3"
+              placeholder="Tell us about your room or requirement..."
+              class="w-full rounded-2xl border border-neutral-300 bg-white/80 px-4 py-2.5 text-sm text-primary placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent resize-none"
+            ></textarea>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full mt-2 inline-flex items-center justify-center rounded-full bg-primary text-light text-sm font-semibold px-5 py-2.5 hover:bg-primary/90 transition shadow-soft"
+          >
+            Get Free  Consultation
+          </button>
+
+          <p class="text-[10px] text-neutral-600 text-center pt-1">
+            We’ll contact you within 15 min. No spam, only design help.
+          </p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING CONTACT FAB (WhatsApp + Enquiry in one click) -->
+  <div class="fixed bottom-4 right-4 z-30 flex flex-col items-end gap-2">
+    <!-- Main FAB -->
+    <button
+      id="contactFab"
+      class="h-12 w-12 rounded-full bg-primary text-light flex items-center justify-center shadow-soft hover:bg-primary/90 transition"
+      aria-label="Contact options"
+    >
+      <i class="fa-solid fa-comments text-lg"></i>
+    </button>
+
+    <!-- Hidden menu with WhatsApp + Enquiry (same design as before) -->
+    <div id="contactFabMenu" class="hidden flex flex-col items-end gap-3 mt-2">
+      <!-- WhatsApp -->
+      <a
+        href="https://wa.me/919582946701"
+        target="_blank"
+        rel="noopener"
+        class="h-12 w-12 rounded-full bg-[#25D366] text-white flex items-center justify-center shadow-soft hover:scale-105 transition-transform"
+        aria-label="Chat on WhatsApp"
+      >
+        <i class="fa-brands fa-whatsapp text-2xl"></i>
+      </a>
+
+      <!-- Enquiry (opens popup) -->
+      <button
+        id="enquiryFab"
+        class="rounded-full bg-primary text-light text-xs font-semibold px-4 py-2 shadow-soft flex items-center gap-2 hover:bg-primary/90 hover:-translate-y-[1px] transition"
+      >
+        <i class="fa-solid fa-pen-to-square text-[11px]"></i>
+        Enquiry
+      </button>
+    </div>
+  </div>
+
+  <!-- BASIC JS -->
+  <script>
+    // Mobile nav
+    const mobileBtn = document.getElementById("mobileMenuBtn");
+    const mobileMenu = document.getElementById("mobileMenu");
+    if (mobileBtn && mobileMenu) {
+      mobileBtn.addEventListener("click", () => {
+        mobileMenu.classList.toggle("hidden");
+      });
+    }
+
+    // Year in footer
+    const yearSpan = document.getElementById("year-span");
+    if (yearSpan) {
+      yearSpan.textContent = new Date().getFullYear();
+    }
+
+    // Scroll reveal
+    const revealElements = document.querySelectorAll(".reveal");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("reveal-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      {
+        threshold: 0.15,
+      }
+    );
+    revealElements.forEach((el) => observer.observe(el));
+
+    // FAQ toggle
+    document.querySelectorAll("[data-faq-toggle]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const panel = btn.nextElementSibling;
+        const plusIcon = btn.querySelector("[data-icon-plus]");
+        const minusIcon = btn.querySelector("[data-icon-minus]");
+
+        panel.classList.toggle("hidden");
+        plusIcon.classList.toggle("hidden");
+        minusIcon.classList.toggle("hidden");
+      });
+    });
+
+    // Popup logic (show after 2 seconds + Enquiry button)
+    const popup = document.getElementById("consultPopup");
+    const popupCloseBtn = document.getElementById("consultPopupClose");
+    const enquiryFab = document.getElementById("enquiryFab");
+    const popupform1 = document.getElementById("popupform1");
+    const popupform2 = document.getElementById("popupform2");
+    const popupform3 = document.getElementById("popupform3");
+    const popupform4 = document.getElementById("popupform4");
+    const popupform0 = document.getElementById("popupform0");
+    const popupform5 = document.getElementById("popupform5");
+
+
+    function openPopup() {
+      if (popup) {
+        popup.classList.remove("hidden");
+      }
+    }
+
+    function closePopup() {
+      if (popup) {
+        popup.classList.add("hidden");
+      }
+    }
+
+    if (popup) {
+      // Open after 2 seconds on page load
+      window.addEventListener("load", () => {
+        setTimeout(openPopup, 2000);
+      });
+
+      // Close on button click
+      if (popupCloseBtn) {
+        popupCloseBtn.addEventListener("click", closePopup);
+      }
+
+      // Close when clicking outside the modal
+      popup.addEventListener("click", (e) => {
+        if (e.target === popup) {
+          closePopup();
+        }
+      });
+
+      // Open from floating Enquiry button
+      if (enquiryFab) {
+        enquiryFab.addEventListener("click", openPopup);
+      }
+
+      if (popupform1) {
+        popupform1.addEventListener("click", openPopup);
+      }
+
+  if (popupform2) {
+        popupform2.addEventListener("click", openPopup);
+      }
+
+  if (popupform3) {
+        popupform3.addEventListener("click", openPopup);
+      }
+
+  if (popupform4) {
+        popupform4.addEventListener("click", openPopup);
+      }
+
+  if (popupform0) {
+        popupform0.addEventListener("click", openPopup);
+      }
+
+       if (popupform5) {
+        popupform5.addEventListener("click", openPopup);
+      }
+    }
+
+    // Contact FAB (toggle WhatsApp + Enquiry menu)
+    const contactFab = document.getElementById("contactFab");
+    const contactFabMenu = document.getElementById("contactFabMenu");
+
+    if (contactFab && contactFabMenu) {
+      contactFab.addEventListener("click", () => {
+        contactFabMenu.classList.toggle("hidden");
+      });
+    }
+  </script>
+</body>
+</html>
